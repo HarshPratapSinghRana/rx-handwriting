@@ -1,0 +1,26 @@
+{
+ "threshold": 0.64,
+ "calibration": {
+  "temperature": 4.0,
+  "disagree_factor": 0.5
+ },
+ "lam": 5.0,
+ "selected_on": "results/sft_top2_val.jsonl",
+ "val_metrics": {
+  "n": 677,
+  "acc": 0.5228951255539144,
+  "dangerous_rate": 0.0206794682422452,
+  "flagged_rate": 0.4564254062038405,
+  "cer": 0.15716088851243948,
+  "coverage": 0.5435745937961596,
+  "precision_when_committed": 0.9619565217391305,
+  "utility_lam5": 0.4194977843426883,
+  "acc_seen": 0.6259124087591241,
+  "danger_seen": 0.0072992700729927005,
+  "n_seen": 548,
+  "acc_unseen": 0.08527131782945736,
+  "danger_unseen": 0.07751937984496124,
+  "n_unseen": 129,
+  "threshold": 0.64
+ }
+}

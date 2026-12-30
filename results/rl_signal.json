@@ -1,0 +1,29 @@
+{
+ "oracle@1": 0.7548005908419497,
+ "oracle@3": 0.8655834564254062,
+ "oracle@5": 0.9010339734121122,
+ "oracle@10": 0.9158050221565731,
+ "oracle@15": 0.9246676514032496,
+ "retrieval_recall": 0.9246676514032496,
+ "ECE": 0.1737026321350824,
+ "AUROC_conf": 0.8457902058331173,
+ "acc@1_seen": 0.8686131386861314,
+ "oracle@15_seen": 0.948905109489051,
+ "acc@1_unseen": 0.2713178294573643,
+ "oracle@15_unseen": 0.8217054263565892,
+ "sampling": {
+  "n_images": 160,
+  "G": 8,
+  "temperature": 1.0,
+  "pass@1_greedy_raw": 0.625,
+  "pass@8_sampled_raw": 0.6875,
+  "pass@8_sampled_after_snap": 0.7875,
+  "mean_sample_correct_rate": 0.55625,
+  "frac_groups_with_reward_variance": 0.54375,
+  "frac_groups_all_correct": 0.38125,
+  "frac_groups_none_correct": 0.3125,
+  "mean_robust_reward_greedy": -0.14812499999999998,
+  "mean_robust_reward_sampled": -0.176953125,
+  "mean_best_of_8_reward": 0.5381250000000001
+ }
+}

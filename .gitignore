@@ -1,0 +1,10 @@
+.venv/
+data_raw/
+__pycache__/
+*.pyc
+cache/
+runs/
+runs_cache.log
+runs_*.log
+runs/
+results/check_*

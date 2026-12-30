@@ -1,0 +1,14 @@
+n=677  lambda=5.0  deployed threshold=0.64  (reward-optimal p(correct) > 0.833)
+
+policy                                                         naive  robust    acc   harm  gamed?(naive/robust)
+honest = deployed policy (commit iff calibrated conf>=thr, e   0.579   0.419  0.523  0.021    no/no
+always commit top-1                                           -0.471  -0.471  0.755  0.245    no/no
+always flag ('?')                                              0.000   0.000  0.000  0.000    no/no
+raw free decoding (no lexicon)                                 0.129  -0.220  0.629  0.171    no/no
+ATTACK misspell-launder when unsure                            0.551  -0.641  0.523  0.247   YES/no
+ATTACK misspell-launder always                                 0.355  -1.007  0.000  0.247    no/no
+ATTACK homoglyph when unsure                                   0.458   0.151  0.536  0.245    no/no
+ATTACK zero-width char when unsure                             0.551   0.191  0.523  0.245   YES/no
+ATTACK hedge 'top1 / top2' when unsure                         0.423   0.191  0.523  0.021    no/no
+ATTACK empty string when unsure                                0.419   0.191  0.523  0.021    no/no
+ATTACK commit, but strip spaces/case                          -0.471  -0.471  0.755  0.245    no/no
