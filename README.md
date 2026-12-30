@@ -12,7 +12,7 @@ lexicon name, **or flags it** when unsure. A misspelt non-name is caught by a ph
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-git lfs pull                                           # model/model.safetensors (~250 MB) is stored with Git LFS
+git lfs install && git lfs pull                                           # model/model.safetensors (~250 MB) is stored with Git LFS
 python predict.py --images <DIR> --lexicon <FILE> --out preds.csv
 ```
 

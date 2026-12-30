@@ -17,8 +17,8 @@ Design notes
   * The ground truth never enters the observation; the lexicon does (it is an
     input at inference time too).
   * Sampling of episodes is stratified so names unseen in the SFT data are not
-    drowned out by the head classes ("Tablet", "Napa", ...): the test set is 58%
-    unseen names.
+    drowned out by the head classes ("Tablet", "Napa", ...): 37.7% of
+    test images carry unseen names.
 """
 from __future__ import annotations
 

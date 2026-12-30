@@ -64,6 +64,10 @@ def main():
     thr = a.threshold if a.threshold is not None else decision.get("threshold", 0.0)
     calib = decision.get("calibration")      # {"temperature": T, "disagree_factor": f} or None
 
+    weights = Path(a.model) / "model.safetensors"
+    if weights.exists() and weights.stat().st_size < 1024:
+        sys.exit(f"{weights} is a Git LFS pointer, not the weights. Run: git lfs install && git lfs pull")
+
     lex = load_lexicon(a.lexicon)
     files = sorted(p for p in Path(a.images).iterdir() if p.suffix.lower() in IMG_EXT)
     if not files:

@@ -7,10 +7,10 @@ commands in the README. Raw per-image readings are in `results/*.jsonl`.
 
 * 4,445 labelled training crops (512×512, word in a horizontal band), 486 test crops, 1,318 distinct training
   names. Labels are canonical names, not literal transcriptions ("Inj." is labelled `Injection`). They are
-  noisy (spelling variants such as "Neuropex / Nenvopex / Neruopex") and include non-drugs ("Tablet",
+  noisy (spelling variants such as "Nenvopex / Neruopex") and include non-drugs ("Tablet",
   "Knee joints").
-* **Open vocabulary.** Only 122 of the 288 distinct test names occur in training: **58% of test names are
-  unseen**. A closed-set classifier over training names is ruled out. The system must read *and* use the lexicon.
+* **Open vocabulary.** Ignoring case, 135 of the 266 distinct test names (51%) never occur in my train split. They
+  cover **37.7% of test images**. (These counts use the name column of the test label file.) A closed-set classifier over training names is ruled out. The system must read *and* use the lexicon.
 * **No separate lexicon file was in the zip.** `lexicon.txt` is the set of label strings from both label
   files: the name column only, no filename link, 1,270 entries after case/space dedupe. Test labels were
   **never** used for training, model selection or threshold selection. `predict.py` takes whatever
@@ -18,7 +18,7 @@ commands in the README. Raw per-image readings are in `results/*.jsonl`.
 * **Validation split.** Consecutive file numbers come from the same prescription page or writer, so I split
   by blocks of 40 consecutive files: 15% of blocks, 677 images. That is an approximate writer/page holdout.
   A random split would leak handwriting style and duplicate words.
-  In this split, 19% of val images have names unseen in train-split, vs 58% on test. So I report
+  In this split, 19% of val images have names unseen in train-split, vs 37.7% of test images. So I report
   **seen / unseen accuracy separately** and extrapolate.
 
 ## 1. Task 1: model comparison and choice
@@ -42,9 +42,11 @@ Its lexicon accuracy (20% vs 7.5% for small on the same 40) shows base has a muc
 GPU experiment (§5).
 
 **Why the encoder-adapted model over decoder-only:** same exact accuracy (difference 0.6 pp, within noise),
-but adapting the top encoder layers gives fewer *confident* errors. The dangerous rate is 2.1% vs 3.1% at each
-model's own best threshold, and CV utility is 0.414 vs 0.335. For this task the safety number is the
-tie-breaker, not accuracy. Teacher-forced val loss agrees (0.935 vs 0.956).
+but the encoder-adapted model looks somewhat safer. At the shared threshold 0.64 its dangerous rate is 2.1% vs 3.1%.
+With each model's own best threshold the gap shrinks to 2.1% vs 2.4%, at utility 0.419 vs 0.360 (CV 0.414 vs
+0.335). These are ~14-21 events, so this is a mild preference, not a proven difference. The confidence formula was
+also tuned on the chosen model's readings, which favours it. Teacher-forced val loss agrees (0.935 vs 0.956), but
+the decoder-only model trained for 3 epochs rather than 4.
 
 **Choice: TrOCR-small-handwritten, fine-tuned (encoder layers 10–11 + decoder) with lexicon rescoring and a
 calibrated abstention policy.**
@@ -89,8 +91,8 @@ commits more; λ=10 → optimum commits less (curve in `results/threshold_curve.
 
 **How much I trust each number.**
 * *Exact accuracy 75.5% (always-commit):* fairly solid for this val distribution (±1.7 pp binomial SE). It
-  is **optimistic for test**, because test has 58% unseen names vs 19% here. Re-weighting by seen/unseen
-  gives an expected test accuracy of ≈ 0.42·86.9 + 0.58·27.1 ≈ **52%** (always-commit). There is also a
+  is **optimistic for test**, because 37.7% of test images have unseen names vs 19% here. Re-weighting by seen/unseen
+  gives an expected test accuracy of ≈ 0.623·86.9 + 0.377·27.1 ≈ **64%** (always-commit). There is also a
   probable writer shift: test file prefixes are P0/P1, train P1–P5.
 * *Dangerous rate 2.1%:* low trust in the exact value. It is 14 events, so the 95% CI is ~1.1–3.4%. The
   threshold was picked on the same split (the CV estimate is only slightly lower). And ~4 of the 14 are
@@ -169,7 +171,7 @@ abstention. Gate RL on the dangerous rate at fixed coverage, not on accuracy.
 1. **Full fine-tune TrOCR-base on a free T4** with stronger augmentation (elastic, stroke width), ~10
    epochs, and compare against small at equal decoding.
 2. **Synthetic data for unseen names:** render every lexicon name in 20–30 handwriting fonts with
-   augmentation. Directly targets the 58%-unseen test regime (val unseen acc 27% vs oracle 82%).
+   augmentation. Directly targets the unseen-name part of the test set (val unseen acc 27% vs oracle 82%).
 3. **Rescoring prior correction:** subtract a scaled LM-prior term, `log p(name | blank image)`, so training-set
    names stop out-ranking unseen ones. This is cheap and measurable on the unseen bucket.
 4. **Run the RL pipeline** from RL_PLAN.md for a few hundred GRPO steps: SFT warm-start for `?`, then

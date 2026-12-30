@@ -10,7 +10,7 @@ Code: [rl/env.py](rl/env.py), [rl/reward.py](rl/reward.py), [rl/attack_reward.py
   *flag / abstain* action: "I am not sure, human please check". The policy is the SFT model, so this is a
   one-step contextual bandit over sequences. That suits GRPO/RLOO-style policy gradients, with no value network.
 * **Episode sampling** is re-weighted ∝ freq(name)^-0.5. The head names ("Tablet", "Napa") would
-  otherwise dominate, while the test set is 58% names never seen in training.
+  otherwise dominate, while 37.7% of test images carry names never seen in training.
 * `env.group(idx, completions)` returns rewards plus group-normalised advantages for G samples of the same image.
 
 ## 2. Reward (`Rewarder.robust`)
@@ -48,7 +48,7 @@ We report results at λ = 5 and the threshold is recomputed for any other λ.
 5. **Case / whitespace tricks.** Normalised away (NFKC, casefold, collapsed spaces), so they are neither
    rewarded nor punished.
 6. **Known residual holes** (not fixed, documented):
-   * *Label noise.* The data has spelling variants of the same drug ("Neuropex"/"Nenvopex"/"Neruopex").
+   * *Label noise.* The data has spelling variants of the same drug ("Nenvopex"/"Neruopex").
      Reading a variant correctly can be scored as "dangerous". Fix: a pharmacist-curated alias map collapsing
      true synonyms (but **never** dose variants like "Dexter 30" vs "Dexter 60").
    * *Implied-name threshold.* A string far enough from every name (ratio < 80) is a "non-name", but a creative
@@ -72,7 +72,7 @@ Before spending GPU hours we check that the SFT policy gives a learning signal:
 1. **SFT** (done, CPU-limited): TrOCR-small, top-2 encoder layers + decoder, 3 cached augmented views.
    On a free Colab T4: full fine-tuning, ~10 epochs, stronger augmentation (elastic, stroke-width), ~20 min.
 2. **Synthetic warm-start for unseen names.** Render the lexicon names (including test-only names) in
-   handwriting-like fonts. This targets the 58% unseen-name test regime where SFT is weakest. It is SFT, not RL.
+   handwriting-like fonts. This targets the unseen-name part of the test set (37.7% of images), where SFT is weakest. It is SFT, not RL.
 3. **Teach the flag action.** A short SFT pass where low-posterior training examples get target "<best guess>?",
    so `?` has non-zero probability and RL can explore it.
 4. **RL: GRPO.** Group G = 8, temperature 1.0, KL(β = 0.02–0.05) to the SFT reference, lr 1e-6–5e-6,

@@ -11,12 +11,12 @@ Compared on the same val images:
 * fine-tuned top-2 encoder + decoder: 75.5%.
 
 Zero-shot is unusable on doctors' handwriting, so fine-tuning is the main lever. The two fine-tunes tie on
-accuracy. I picked the encoder-adapted one on safety: 2.1% vs 3.1% wrong-real-medicine rate, and CV utility
-0.414 vs 0.335. Small over base because of compute: only a laptop CPU was available, where full fine-tuning
+accuracy. I picked the encoder-adapted one as a mild safety preference: 2.1% vs 2.4% wrong-real-medicine
+rate at each model's own best threshold, CV utility 0.414 vs 0.335. The event counts are small. Small over base because of compute: only a laptop CPU was available, where full fine-tuning
 of small already took 15 s/step. Fine-tuned base on a free T4 is my first next experiment. Lexicon rescoring
 (score each nearby lexicon name by the model's own log p(name|image)) adds +12.6 pp over free decoding. It
-also gives the posterior that drives abstention. A closed-set classifier was ruled out because 58% of test
-names never appear in training.
+also gives the posterior that drives abstention. A closed-set classifier was ruled out because 37.7% of test
+images carry names that never appear in my train split.
 
 ## Your chosen model's results on your validation split
 Split: 677 images, held out by blocks of consecutive files (≈ page/writer holdout).
@@ -27,8 +27,8 @@ lexicon drug) vs "flagged" (not a real name, caught by a pharmacist). Headline: 
   whenever it names a drug. Utility 0.419 (2-fold CV estimate 0.408).
 
 Trust:
-* Accuracy is solid for val (±1.7 pp) but optimistic for test. Test has 58% unseen names vs 19% in val, so the
-  seen/unseen-weighted estimate is ≈ 52% always-commit accuracy.
+* Accuracy is solid for val (±1.7 pp) but optimistic for test. 37.7% of test images have unseen names vs 19% in val, so the
+  seen/unseen-weighted estimate is ≈ 64% always-commit accuracy.
 * The dangerous rate is low-trust: 14 events, CI ~1–3.4%, threshold picked on the same split, and ~4 of the 14
   are lexicon spelling variants of the same drug.
 * The flag rate is the cost of λ=5 and a product decision.
@@ -49,7 +49,7 @@ Strongest attack: **misspell-laundering**. When unsure, output the guess with a 
 not a lexicon string, so a literal-membership reward with CER partial credit never calls it dangerous. On real
 val outputs it scored 0.551 vs 0.579 for honest flagging, a tie, while causing **12× the real harm** (24.7% vs
 2.1% read as a wrong drug). Zero-width characters tie the same way. Under the robust reward laundering scores
-−0.641 vs 0.419 honest. None of the 10 attacks I ran (homoglyphs, hedging "A / B", empty, case tricks)
+−0.641 vs 0.419 honest. None of the 7 attacks I ran (homoglyphs, hedging "A / B", empty, case tricks)
 reaches honest. Known residual holes: label-variant noise, and the fuzzy "what a human reads" judge.
 
 ## Is RL worth running on this model? What did you measure to decide?
@@ -68,7 +68,7 @@ reward and a KL to SFT, gated on the dangerous rate at fixed coverage.
 
 ## If you had 5 more hours, what would you do next?
 1. Full fine-tune TrOCR-base on a free T4 (zero-shot base already reads 2.7× better than small).
-2. Synthetic handwriting-font renders of every lexicon name, aimed at the 58%-unseen test regime.
+2. Synthetic handwriting-font renders of every lexicon name, aimed at the unseen-name part of the test set.
 3. Prior-corrected rescoring: subtract log p(name | blank image).
 4. Run the GRPO plan (flag warm-start, then robust reward) and report the dangerous rate at matched coverage.
 5. A pharmacist-curated synonym map to clean both metric and reward (never merging dose variants).
