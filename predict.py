@@ -24,6 +24,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+if sys.platform == "win32":
+    # Windows without the VC++ redistributable: requirements.txt installs `msvc-runtime`,
+    # which drops msvcp140/vcomp140 into the venv root, not on torch's DLL search path.
+    import os
+    for _d in (sys.prefix, os.path.join(sys.prefix, "Scripts")):
+        if os.path.isdir(_d):
+            os.add_dll_directory(_d)
+
 import torch  # noqa: E402
 
 from rxocr.data import load_image, load_lexicon  # noqa: E402
